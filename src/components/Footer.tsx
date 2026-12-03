@@ -181,12 +181,11 @@ export const Footer = ({ onTermsClick, onNavClick }: FooterProps) => {
         </div>
 
         {/* Bottom Bar */}
-        <div className="border-t border-background/20 mt-8 pt-8 text-center space-y-2">
-          <p className="text-xs text-background/50">
-            {isRTL ? "سجل تجاري" : "C.R."}: <span dir="ltr">1010878936</span>
-            {" · "}
-            {isRTL ? "الرقم الضريبي" : "VAT"}: <span dir="ltr">311647687400003</span>
-          </p>
+        <div className="border-t border-background/20 mt-8 pt-8 text-center space-y-2.5">
+          <div className="flex flex-wrap items-center justify-center gap-x-8 gap-y-1.5 text-xs text-background/50">
+            <span>{isRTL ? "سجل تجاري" : "C.R."}:&nbsp;<span dir="ltr">1010878936</span></span>
+            <span>{isRTL ? "الرقم الضريبي" : "VAT"}:&nbsp;<span dir="ltr">311647687400003</span></span>
+          </div>
           <p className="text-sm text-background/60">
             {t('footer.copyright', { year: new Date().getFullYear() })}
           </p>
