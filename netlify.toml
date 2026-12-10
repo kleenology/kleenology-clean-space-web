@@ -5,7 +5,8 @@
   command = "npm install && npm run build:prerender"
 
 [build.environment]
-  NODE_VERSION = "18"
+  # 22: نفس نسخة التطوير، و@netlify/blobs يطلب 22.12 أو أحدث
+  NODE_VERSION = "22"
 
 [functions]
   directory = "netlify/functions"
