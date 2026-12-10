@@ -29,6 +29,12 @@ export default defineConfig(({ mode }) => ({
     sourcemap: false,
     target: 'es2015',
   },
+  // gsap/ScrollTrigger وحدة CommonJS: لو بقيت خارجية في حزمة SSR يفشل
+  // استيرادها المسمّى على Node 18 فيتوقف التصيير المسبق كله بصمت.
+  // ندمجها داخل الحزمة حتى يشتغل التصيير على أي نسخة Node.
+  ssr: {
+    noExternal: ['gsap', '@gsap/react'],
+  },
   optimizeDeps: {
     include: ['react', 'react-dom', 'react-router-dom'],
   },
