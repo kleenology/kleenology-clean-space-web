@@ -8,7 +8,8 @@
  * - dist/app.html  نسخة نظيفة من القالب لكل المسارات غير المصيَّرة (الإدارة،
  *   روابط الشركاء، ...) حتى ما يظهر فيها محتوى الرئيسية للحظة.
  * - dist/<route>.html  لكل صفحة، و dist/index.html للرئيسية.
- * - dist/_redirects  تُضاف قواعد صريحة لكل صفحة قبل قاعدة /* .
+ * - dist/404.html  لأي رابط غير موجود، بحالة 404 حقيقية و noindex.
+ * - dist/_redirects  قواعد صريحة لكل صفحة ولكل مسار في App.tsx، والباقي 404.
  *
  * أي فشل هنا لا يوقف النشر: الموقع يرجع يشتغل كتطبيق عادي مثل قبل.
  */
@@ -24,6 +25,8 @@ const SITE = "https://kleenology.me";
 // /partners يُجهَّز للمعاينة عند المشاركة، ويبقى noindex وخارج sitemap/llms
 const EXTRA_ROUTES = ["/privacy-policy", "/partners"];
 
+const FAQ_SCHEMA = /<script type="application\/ld\+json">(?:(?!<\/script>)[\s\S])*?"FAQPage"[\s\S]*?<\/script>\s*/;
+
 const escapeHtml = (s) =>
   String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
@@ -32,6 +35,18 @@ function routesFromSitemap() {
   return [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)]
     .map((m) => m[1].trim().replace(SITE, "") || "/")
     .map((p) => (p.length > 1 ? p.replace(/\/$/, "") : p));
+}
+
+// مسارات App.tsx بنفس صيغة Netlify (/report/:id). تُقرأ من الملف نفسه حتى أي
+// صفحة جديدة تشتغل بدون تعديل هنا. المدونة والأحياء مستثناة: كل صفحاتها في
+// sitemap.xml ومصيَّرة، فأي رابط آخر تحتها غير موجود فعلاً.
+const FULLY_PRERENDERED = ["/blog/:slug", "/cleaning-riyadh/:neighborhood"];
+
+function appRoutes() {
+  const source = readFileSync(join(root, "src", "App.tsx"), "utf8");
+  return [...source.matchAll(/<Route\s+path="(\/[^"]+)"/g)]
+    .map((m) => m[1])
+    .filter((p) => !FULLY_PRERENDERED.includes(p));
 }
 
 function setMeta(html, attr, key, value) {
@@ -84,7 +99,7 @@ async function main() {
       let page = applyHead(template, head).replace('<div id="root"></div>', `<div id="root">${html}</div>`);
       // أسئلة الرئيسية في القالب تخص الرئيسية فقط — قوقل يرفض FAQ ما تظهر في الصفحة
       if (route !== "/") {
-        page = page.replace(/<script type="application\/ld\+json">(?:(?!<\/script>)[\s\S])*?"FAQPage"[\s\S]*?<\/script>\s*/, "");
+        page = page.replace(FAQ_SCHEMA, "");
       }
       const file = route === "/" ? join(dist, "index.html") : join(dist, `${route.slice(1)}.html`);
       mkdirSync(dirname(file), { recursive: true });
@@ -112,16 +127,36 @@ async function main() {
     console.warn(`⚠️  prerender skipped /p/*: ${error.message.split("\n")[0]}`);
   }
 
+  // صفحة 404: بلا canonical ولا أسئلة الرئيسية حتى ما تُحسب نسخة منها
+  let has404 = false;
+  try {
+    console.log = () => {};
+    const { html } = render("/404");
+    console.log = log;
+    let page = template.replace('<div id="root"></div>', `<div id="root">${html}</div>`);
+    page = page.replace(/<title>[\s\S]*?<\/title>/i, "<title>الصفحة غير موجودة | كلينولوجي</title>");
+    page = page.replace(/<link\s+rel="canonical"[^>]*>\s*/i, "").replace(FAQ_SCHEMA, "");
+    page = setMeta(page, "name", "robots", "noindex, follow");
+    writeFileSync(join(dist, "404.html"), page);
+    has404 = true;
+  } catch (error) {
+    console.log = log;
+    console.warn(`⚠️  prerender skipped 404: ${error.message.split("\n")[0]}`);
+  }
+
   // قواعد صريحة قبل /* — ونجعل /* يخدم القالب النظيف بدل الرئيسية المصيَّرة
   const redirectsPath = join(dist, "_redirects");
   if (existsSync(redirectsPath)) {
+    // ما لم يُصيَّر (الإدارة، الدفع، الإحالات، أو صفحة فشل تصييرها) يأخذ القالب النظيف
+    const shellRoutes = [...new Set([...appRoutes(), ...routes])].filter((r) => r !== "/" && !done.includes(r));
     const rules = [
       ...(referralRule ? [referralRule] : []),
       ...done.filter((r) => r !== "/").map((r) => `${r}    ${r}.html   200`),
+      ...shellRoutes.map((r) => `${r}    /app.html   200`),
     ].join("\n");
     const lines = readFileSync(redirectsPath, "utf8")
       .replace(/^(\/\S*\s+)\/index\.html(\s+200)/gm, "$1/app.html$2");
-    const updated = lines.replace(/^\/\*\s+\/app\.html\s+200/m, (catchAll) => `# صفحات مصيَّرة مسبقاً (scripts/prerender.mjs)\n${rules}\n${catchAll}`);
+    const updated = lines.replace(/^\/\*\s+\/app\.html\s+200/m, (catchAll) => `# صفحات مصيَّرة مسبقاً (scripts/prerender.mjs)\n${rules}\n${has404 ? "/*    /404.html   404" : catchAll}`);
     writeFileSync(redirectsPath, updated);
   }
 

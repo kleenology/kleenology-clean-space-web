@@ -60,6 +60,8 @@ export const FAQ = () => {
             >
               <button
                 onClick={() => setOpen(open === i ? null : i)}
+                aria-expanded={open === i}
+                aria-controls={`faq-answer-${i}`}
                 className="w-full flex items-center justify-between gap-4 px-6 py-5 text-start hover:bg-muted/30 transition-colors"
               >
                 <span className="font-semibold text-foreground">
@@ -69,11 +71,13 @@ export const FAQ = () => {
                   className={`h-5 w-5 text-primary flex-shrink-0 transition-transform duration-300 ${open === i ? "rotate-180" : ""}`}
                 />
               </button>
-              {open === i && (
-                <div className="px-6 pb-5 text-muted-foreground leading-relaxed">
-                  {isRTL ? faq.a.ar : faq.a.en}
-                </div>
-              )}
+              {/* الجواب موجود في الـ HTML دائماً (مخفي بصرياً) حتى تقرأه محركات البحث */}
+              <div
+                id={`faq-answer-${i}`}
+                className={`px-6 pb-5 text-muted-foreground leading-relaxed ${open === i ? "" : "hidden"}`}
+              >
+                {isRTL ? faq.a.ar : faq.a.en}
+              </div>
             </div>
           ))}
         </div>

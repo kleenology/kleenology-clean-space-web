@@ -129,6 +129,8 @@ export const BeforeAfterShowcase = () => {
                 <img 
                   src="/lovable-uploads/before.jpg" 
                   alt="Before cleaning" 
+                  loading="lazy"
+                  decoding="async"
                   className="w-full h-96 object-cover select-none"
                   draggable={false}
                 />
@@ -145,6 +147,8 @@ export const BeforeAfterShowcase = () => {
                 <img 
                   src="/lovable-uploads/after.jpg" 
                   alt="After cleaning" 
+                  loading="lazy"
+                  decoding="async"
                   className="w-full h-96 object-cover select-none"
                   draggable={false}
                 />
@@ -185,6 +189,8 @@ export const BeforeAfterShowcase = () => {
                   <img 
                     src={`/lovable-uploads/${index + 1}.jpg`}
                     alt={video.title} 
+                    loading="lazy"
+                    decoding="async"
                     className="w-full h-48 object-cover"
                   />
                   <div className="absolute inset-0 bg-black/20 flex items-center justify-center group-hover:bg-black/30 transition-colors">

@@ -48,6 +48,7 @@ export const Hero = () => {
               {t('hero.headline')}
             </span>
           </h1>
+          <p className="text-xl sm:text-2xl font-bold text-brand-blue-deeper mb-3">{t('hero.slogan')}</p>
           <p className="text-lg sm:text-xl text-muted-foreground leading-relaxed max-w-xl mx-auto lg:mx-0">
             {t('hero.tagline')}
           </p>

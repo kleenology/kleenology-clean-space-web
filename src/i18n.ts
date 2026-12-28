@@ -5,7 +5,8 @@ const resources = {
   en: {
     translation: {
       hero: {
-        headline: 'Excellence in Every Inch',
+        headline: 'Home & Office Cleaning Company in Riyadh',
+        slogan: 'Excellence in Every Inch',
         tagline: 'Premium cleaning for modern spaces. Trusted by homes and businesses for quality, reliability, and care.',
         startBooking: 'Book via WhatsApp',
         bookOnline: 'Book Step by Step',
@@ -319,7 +320,8 @@ const resources = {
   ar: {
     translation: {
       hero: {
-        headline: 'الفرق يُرى… في كل لمسة',
+        headline: 'شركة تنظيف منازل ومكاتب في الرياض',
+        slogan: 'الفرق يُرى… في كل لمسة',
         tagline: 'نظافة عميقة، تنظيم مثالي، وتعقيم شامل يعكس احترافية كلينولوجي',
         startBooking: 'احجز عبر واتساب',
         bookOnline: 'احجز بخطوات',
